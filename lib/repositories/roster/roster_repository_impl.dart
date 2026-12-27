@@ -1,4 +1,5 @@
 import 'package:nfl_library_app/types/api/api_result.dart';
+import 'package:nfl_library_app/types/api/roster/roster_detail_response.dart';
 import 'package:nfl_library_app/types/api/roster/roster_response.dart';
 import 'package:nfl_library_app/types/api/roster/roster_sort.dart';
 import 'package:nfl_library_app/repositories/base_repository_impl.dart';
@@ -31,6 +32,16 @@ class RosterRepositoryImpl extends BaseRepositoryImpl
           ((data as Map<String, dynamic>)['rosters'] as List)
               .map((e) => RosterResponse.fromJson(e as Map<String, dynamic>))
               .toList(),
+    );
+  }
+
+  @override
+  Future<ApiResult<RosterDetailResponse>> getRosterDetail(int id) async {
+    return get(
+      '/api/v1/rosters/$id',
+      fromJson: (data) => RosterDetailResponse.fromJson(
+        (data as Map<String, dynamic>)['roster'] as Map<String, dynamic>,
+      ),
     );
   }
 }

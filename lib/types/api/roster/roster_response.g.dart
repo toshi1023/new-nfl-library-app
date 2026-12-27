@@ -20,10 +20,6 @@ _RosterResponse _$RosterResponseFromJson(Map<String, dynamic> json) =>
           RosterPlayerResponse.fromJson(json['player'] as Map<String, dynamic>),
       position: RosterPositionResponse.fromJson(
           json['position'] as Map<String, dynamic>),
-      maddenAttributes: (json['madden_attributes'] as List<dynamic>)
-          .map((e) =>
-              MaddenAttributeResponse.fromJson(e as Map<String, dynamic>))
-          .toList(),
     );
 
 Map<String, dynamic> _$RosterResponseToJson(_RosterResponse instance) =>
@@ -38,7 +34,6 @@ Map<String, dynamic> _$RosterResponseToJson(_RosterResponse instance) =>
       'experience': instance.experience,
       'player': instance.player,
       'position': instance.position,
-      'madden_attributes': instance.maddenAttributes,
     };
 
 _RosterPlayerResponse _$RosterPlayerResponseFromJson(

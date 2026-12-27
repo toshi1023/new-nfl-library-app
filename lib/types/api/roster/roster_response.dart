@@ -17,8 +17,6 @@ abstract class RosterResponse with _$RosterResponse {
     int? experience,
     required RosterPlayerResponse player,
     required RosterPositionResponse position,
-    @JsonKey(name: 'madden_attributes')
-    required List<MaddenAttributeResponse> maddenAttributes,
   }) = _RosterResponse;
 
   factory RosterResponse.fromJson(Map<String, dynamic> json) =>
@@ -65,7 +63,7 @@ abstract class RosterPositionResponse with _$RosterPositionResponse {
       _$RosterPositionResponseFromJson(json);
 }
 
-/// Madden NFL の評価値（rosters の他の列に対応しない項目）
+/// Madden NFL の評価値（rosters の他の列に対応しない項目。詳細APIでのみ返る）
 @freezed
 abstract class MaddenAttributeResponse with _$MaddenAttributeResponse {
   const factory MaddenAttributeResponse({

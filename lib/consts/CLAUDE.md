@@ -11,6 +11,7 @@
 | `StyleConstants` | `style_constants.dart` | スタイル関連（サイズ、カラー、フォント） |
 | `CommonConstants` | `common_constants.dart` | アプリ共通値（アプリ名、画像パスなど） |
 | `ApiConstants` | `api_constants.dart` | API通信関連（ベースURL、タイムアウト、ヘッダー） |
+| `RouteConstants` | `route_constants.dart` | GoRouter のルート名（`home`、`rosterDetail`） |
 
 実装時は必ず既存の定数クラスを確認し、該当する定数があればそれを利用すること。
 新規定数の追加は、該当するクラスに追加する。適切なクラスがなければ `{用途}_constants.dart` の命名で新規クラスを作成する。
@@ -63,6 +64,8 @@
 |------|-----|------|
 | `appName` | `"NFL Library"` | アプリ名 |
 | `nflLogoImage` | `"assets/images/nfl_logo/nfl_logo_resize.png"` | NFLロゴ画像パス |
+| `teamLogoImageDir` | `"assets/images/logos/"` | チームロゴ画像のディレクトリ |
+| `teamBackImageDir` | `"assets/images/background_images/"` | チームのカバー画像のディレクトリ |
 
 ## 設計ルール
 

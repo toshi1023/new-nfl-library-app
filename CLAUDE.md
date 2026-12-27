@@ -74,6 +74,8 @@ FlutterのWidget（ページ・コンポーネント）を管理する。UI描�
 | `LoadingHelper` | `loading_helper.dart` | ローディング制御（表示/非表示、非同期処理のラップ） |
 | `LogFunction` | `log_function.dart` | ログ出力（debug/info/warn/error、Crashlytics連携） |
 | `ValidationErrorHelper` | `validation_error_helper.dart` | バリデーションエラー処理（エラー文字列変換、フィールド別エラー取得） |
+| `ApiResultHelper` | `api_result_helper.dart` | ApiResult 処理（成功データの取り出し・エラー時の例外化、エラーメッセージ整形） |
+| `PlayerHelper` | `player_helper.dart` | 選手・チーム情報の変換（年齢計算、チーム画像パス、ドラフト情報の文字列化） |
 
 **新規クラス追加の判断基準:**
 上記のいずれにも該当しない共通処理（例: 日付フォーマット、文字列加工、画面遷移ヘルパーなど）が必要な場合は、`{用途}_helper.dart` または `{用途}_function.dart` の命名で新規クラスを作成する。

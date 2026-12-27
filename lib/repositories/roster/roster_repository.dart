@@ -1,4 +1,5 @@
 import 'package:nfl_library_app/types/api/api_result.dart';
+import 'package:nfl_library_app/types/api/roster/roster_detail_response.dart';
 import 'package:nfl_library_app/types/api/roster/roster_response.dart';
 import 'package:nfl_library_app/types/api/roster/roster_sort.dart';
 
@@ -15,4 +16,9 @@ abstract class RosterRepository {
     RosterSortBy? sortBy,
     SortOrder? sortOrder,
   });
+
+  /// ロスター1件の詳細を取得
+  /// GET /api/v1/rosters/{id}
+  /// [id] は一覧の各要素の id（rosters.id）
+  Future<ApiResult<RosterDetailResponse>> getRosterDetail(int id);
 }

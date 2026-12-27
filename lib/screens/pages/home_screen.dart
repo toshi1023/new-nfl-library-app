@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nfl_library_app/consts/route_constants.dart';
 import 'package:nfl_library_app/consts/style_constants.dart';
 import 'package:nfl_library_app/controllers/pages/home_screen_controller.dart';
 import 'package:nfl_library_app/providers/pages/home/home_provider.dart';
@@ -23,7 +25,8 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStateMixin {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with TickerProviderStateMixin {
   // スクロール連動アニメーション用
   late ScrollController _scrollController;
   late AnimationController _animationController;
@@ -84,12 +87,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
 
   /// スクロール方向に応じて検索エリアの表示/非表示を切り替える
   void _onScroll() {
-    if (_scrollController.position.userScrollDirection == ScrollDirection.reverse) {
+    if (_scrollController.position.userScrollDirection ==
+        ScrollDirection.reverse) {
       if (_isSearchVisible) {
         _isSearchVisible = false;
         _animationController.forward();
       }
-    } else if (_scrollController.position.userScrollDirection == ScrollDirection.forward) {
+    } else if (_scrollController.position.userScrollDirection ==
+        ScrollDirection.forward) {
       if (!_isSearchVisible) {
         _isSearchVisible = true;
         _animationController.reverse();
@@ -112,8 +117,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
   /// 選手名検索の実行（ローディング表示・エラー通知を共通化）
   Future<void> _searchByName(Future<void> Function() search) async {
     try {
-      await LoadingHelper.withLoading(ref, search,
-          message: '選手データを取得中...');
+      await LoadingHelper.withLoading(ref, search, message: '選手データを取得中...');
     } catch (e) {
       if (mounted) {
         CommonFunctions.showErrorSnackBar(context, e.toString());
@@ -163,21 +167,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
       body: Column(
         children: [
           // 検索エリア（データ取得完了時のみ表示）
-          if (state is HomeStateLoaded)
-            _buildSearchArea(state),
+          if (state is HomeStateLoaded) _buildSearchArea(state),
           // リスト表示エリア
           Expanded(
             child: switch (state) {
-              HomeStateInitial() =>
-                const Center(child: Text('データを読み込み中...')),
+              HomeStateInitial() => const Center(child: Text('データを読み込み中...')),
               HomeStateLoading() =>
                 const Center(child: CircularProgressIndicator()),
-              HomeStateLoaded(:final players) =>
-                players.isEmpty
+              HomeStateLoaded(:final players) => players.isEmpty
                   ? const Center(child: Text('データが見つかりません'))
                   : _buildPlayerList(players),
-              HomeStateError(:final message) =>
-                _buildErrorView(message),
+              HomeStateError(:final message) => _buildErrorView(message),
             },
           ),
         ],
@@ -231,8 +231,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
                     ),
                   ),
                   const SizedBox(width: StyleConstants.sm),
-                  ...state.searchNames.map((name) =>
-                    CustomTag(text: name, onTap: callbackHandleDeleteTag),
+                  ...state.searchNames.map(
+                    (name) =>
+                        CustomTag(text: name, onTap: callbackHandleDeleteTag),
                   ),
                 ],
               ),
@@ -272,6 +273,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
     );
   }
 
+  /// 選手をタップしたらロスター詳細画面へ遷移する
+  void callbackTapPlayer(RosterPlayer player) {
+    context.pushNamed(
+      RouteConstants.rosterDetail,
+      pathParameters: {'id': '${player.rosterId}'},
+    );
+  }
+
   /// 選手リストアイテムの描画
   Widget _buildPlayerItem(RosterPlayer player) {
     return Card(
@@ -279,97 +288,102 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
         horizontal: StyleConstants.sm,
         vertical: StyleConstants.xs,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(StyleConstants.sm),
-        child: Row(
-          children: [
-            // 選手画像
-            ClipRRect(
-              borderRadius: BorderRadius.circular(StyleConstants.xs),
-              child: player.imageUrl != null
-                  ? Image.network(
-                      player.imageUrl!,
-                      width: 50,
-                      height: 50,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          _buildEmptyImage(),
-                    )
-                  : _buildEmptyImage(),
-            ),
-            const SizedBox(width: StyleConstants.sm),
-            // 選手情報
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        '#${player.number ?? '-'}',
-                        style: const TextStyle(
-                          fontSize: StyleConstants.fontSizeSm,
-                          fontWeight: FontWeight.bold,
-                          color: StyleConstants.gray,
-                        ),
-                      ),
-                      const SizedBox(width: StyleConstants.sm),
-                      Expanded(
-                        child: Text(
-                          '${player.firstName} ${player.lastName}',
-                          style: const TextStyle(
-                            fontSize: StyleConstants.fontSizeNormal,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text(
-                        '${player.age}歳',
-                        style: const TextStyle(
-                          fontSize: StyleConstants.fontSizeSm,
-                          color: StyleConstants.gray,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: StyleConstants.xs),
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: StyleConstants.sm,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: StyleConstants.appColor,
-                          borderRadius: BorderRadius.circular(StyleConstants.xs),
-                        ),
-                        child: Text(
-                          player.positionName,
-                          style: const TextStyle(
-                            fontSize: StyleConstants.fontSizeXs,
-                            color: StyleConstants.whiteColor,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: StyleConstants.sm),
-                      Text(
-                        player.rating != null
-                            ? 'Rating: ${player.rating}'
-                            : 'Rating: -',
-                        style: const TextStyle(
-                          fontSize: StyleConstants.fontSizeSm,
-                          color: StyleConstants.darkGray,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => callbackTapPlayer(player),
+        child: Padding(
+          padding: const EdgeInsets.all(StyleConstants.sm),
+          child: Row(
+            children: [
+              // 選手画像
+              ClipRRect(
+                borderRadius: BorderRadius.circular(StyleConstants.xs),
+                child: player.imageUrl != null
+                    ? Image.network(
+                        player.imageUrl!,
+                        width: 50,
+                        height: 50,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            _buildEmptyImage(),
+                      )
+                    : _buildEmptyImage(),
               ),
-            ),
-          ],
+              const SizedBox(width: StyleConstants.sm),
+              // 選手情報
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          '#${player.number ?? '-'}',
+                          style: const TextStyle(
+                            fontSize: StyleConstants.fontSizeSm,
+                            fontWeight: FontWeight.bold,
+                            color: StyleConstants.gray,
+                          ),
+                        ),
+                        const SizedBox(width: StyleConstants.sm),
+                        Expanded(
+                          child: Text(
+                            '${player.firstName} ${player.lastName}',
+                            style: const TextStyle(
+                              fontSize: StyleConstants.fontSizeNormal,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Text(
+                          '${player.age}歳',
+                          style: const TextStyle(
+                            fontSize: StyleConstants.fontSizeSm,
+                            color: StyleConstants.gray,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: StyleConstants.xs),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: StyleConstants.sm,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: StyleConstants.appColor,
+                            borderRadius:
+                                BorderRadius.circular(StyleConstants.xs),
+                          ),
+                          child: Text(
+                            player.positionName,
+                            style: const TextStyle(
+                              fontSize: StyleConstants.fontSizeXs,
+                              color: StyleConstants.whiteColor,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: StyleConstants.sm),
+                        Text(
+                          player.rating != null
+                              ? 'Rating: ${player.rating}'
+                              : 'Rating: -',
+                          style: const TextStyle(
+                            fontSize: StyleConstants.fontSizeSm,
+                            color: StyleConstants.darkGray,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

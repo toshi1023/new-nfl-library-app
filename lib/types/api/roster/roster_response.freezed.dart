@@ -27,8 +27,6 @@ mixin _$RosterResponse {
   int? get experience;
   RosterPlayerResponse get player;
   RosterPositionResponse get position;
-  @JsonKey(name: 'madden_attributes')
-  List<MaddenAttributeResponse> get maddenAttributes;
 
   /// Create a copy of RosterResponse
   /// with the given fields replaced by the non-null parameter values.
@@ -59,30 +57,17 @@ mixin _$RosterResponse {
                 other.experience == experience) &&
             (identical(other.player, player) || other.player == player) &&
             (identical(other.position, position) ||
-                other.position == position) &&
-            const DeepCollectionEquality()
-                .equals(other.maddenAttributes, maddenAttributes));
+                other.position == position));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      season,
-      teamId,
-      playerId,
-      positionId,
-      number,
-      rating,
-      experience,
-      player,
-      position,
-      const DeepCollectionEquality().hash(maddenAttributes));
+  int get hashCode => Object.hash(runtimeType, id, season, teamId, playerId,
+      positionId, number, rating, experience, player, position);
 
   @override
   String toString() {
-    return 'RosterResponse(id: $id, season: $season, teamId: $teamId, playerId: $playerId, positionId: $positionId, number: $number, rating: $rating, experience: $experience, player: $player, position: $position, maddenAttributes: $maddenAttributes)';
+    return 'RosterResponse(id: $id, season: $season, teamId: $teamId, playerId: $playerId, positionId: $positionId, number: $number, rating: $rating, experience: $experience, player: $player, position: $position)';
   }
 }
 
@@ -102,9 +87,7 @@ abstract mixin class $RosterResponseCopyWith<$Res> {
       int? rating,
       int? experience,
       RosterPlayerResponse player,
-      RosterPositionResponse position,
-      @JsonKey(name: 'madden_attributes')
-      List<MaddenAttributeResponse> maddenAttributes});
+      RosterPositionResponse position});
 
   $RosterPlayerResponseCopyWith<$Res> get player;
   $RosterPositionResponseCopyWith<$Res> get position;
@@ -133,7 +116,6 @@ class _$RosterResponseCopyWithImpl<$Res>
     Object? experience = freezed,
     Object? player = null,
     Object? position = null,
-    Object? maddenAttributes = null,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -176,10 +158,6 @@ class _$RosterResponseCopyWithImpl<$Res>
           ? _self.position
           : position // ignore: cast_nullable_to_non_nullable
               as RosterPositionResponse,
-      maddenAttributes: null == maddenAttributes
-          ? _self.maddenAttributes
-          : maddenAttributes // ignore: cast_nullable_to_non_nullable
-              as List<MaddenAttributeResponse>,
     ));
   }
 
@@ -307,9 +285,7 @@ extension RosterResponsePatterns on RosterResponse {
             int? rating,
             int? experience,
             RosterPlayerResponse player,
-            RosterPositionResponse position,
-            @JsonKey(name: 'madden_attributes')
-            List<MaddenAttributeResponse> maddenAttributes)?
+            RosterPositionResponse position)?
         $default, {
     required TResult orElse(),
   }) {
@@ -326,8 +302,7 @@ extension RosterResponsePatterns on RosterResponse {
             _that.rating,
             _that.experience,
             _that.player,
-            _that.position,
-            _that.maddenAttributes);
+            _that.position);
       case _:
         return orElse();
     }
@@ -358,9 +333,7 @@ extension RosterResponsePatterns on RosterResponse {
             int? rating,
             int? experience,
             RosterPlayerResponse player,
-            RosterPositionResponse position,
-            @JsonKey(name: 'madden_attributes')
-            List<MaddenAttributeResponse> maddenAttributes)
+            RosterPositionResponse position)
         $default,
   ) {
     final _that = this;
@@ -376,8 +349,7 @@ extension RosterResponsePatterns on RosterResponse {
             _that.rating,
             _that.experience,
             _that.player,
-            _that.position,
-            _that.maddenAttributes);
+            _that.position);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -407,9 +379,7 @@ extension RosterResponsePatterns on RosterResponse {
             int? rating,
             int? experience,
             RosterPlayerResponse player,
-            RosterPositionResponse position,
-            @JsonKey(name: 'madden_attributes')
-            List<MaddenAttributeResponse> maddenAttributes)?
+            RosterPositionResponse position)?
         $default,
   ) {
     final _that = this;
@@ -425,8 +395,7 @@ extension RosterResponsePatterns on RosterResponse {
             _that.rating,
             _that.experience,
             _that.player,
-            _that.position,
-            _that.maddenAttributes);
+            _that.position);
       case _:
         return null;
     }
@@ -446,10 +415,7 @@ class _RosterResponse implements RosterResponse {
       this.rating,
       this.experience,
       required this.player,
-      required this.position,
-      @JsonKey(name: 'madden_attributes')
-      required final List<MaddenAttributeResponse> maddenAttributes})
-      : _maddenAttributes = maddenAttributes;
+      required this.position});
   factory _RosterResponse.fromJson(Map<String, dynamic> json) =>
       _$RosterResponseFromJson(json);
 
@@ -476,15 +442,6 @@ class _RosterResponse implements RosterResponse {
   final RosterPlayerResponse player;
   @override
   final RosterPositionResponse position;
-  final List<MaddenAttributeResponse> _maddenAttributes;
-  @override
-  @JsonKey(name: 'madden_attributes')
-  List<MaddenAttributeResponse> get maddenAttributes {
-    if (_maddenAttributes is EqualUnmodifiableListView)
-      return _maddenAttributes;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_maddenAttributes);
-  }
 
   /// Create a copy of RosterResponse
   /// with the given fields replaced by the non-null parameter values.
@@ -519,30 +476,17 @@ class _RosterResponse implements RosterResponse {
                 other.experience == experience) &&
             (identical(other.player, player) || other.player == player) &&
             (identical(other.position, position) ||
-                other.position == position) &&
-            const DeepCollectionEquality()
-                .equals(other._maddenAttributes, _maddenAttributes));
+                other.position == position));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      season,
-      teamId,
-      playerId,
-      positionId,
-      number,
-      rating,
-      experience,
-      player,
-      position,
-      const DeepCollectionEquality().hash(_maddenAttributes));
+  int get hashCode => Object.hash(runtimeType, id, season, teamId, playerId,
+      positionId, number, rating, experience, player, position);
 
   @override
   String toString() {
-    return 'RosterResponse(id: $id, season: $season, teamId: $teamId, playerId: $playerId, positionId: $positionId, number: $number, rating: $rating, experience: $experience, player: $player, position: $position, maddenAttributes: $maddenAttributes)';
+    return 'RosterResponse(id: $id, season: $season, teamId: $teamId, playerId: $playerId, positionId: $positionId, number: $number, rating: $rating, experience: $experience, player: $player, position: $position)';
   }
 }
 
@@ -564,9 +508,7 @@ abstract mixin class _$RosterResponseCopyWith<$Res>
       int? rating,
       int? experience,
       RosterPlayerResponse player,
-      RosterPositionResponse position,
-      @JsonKey(name: 'madden_attributes')
-      List<MaddenAttributeResponse> maddenAttributes});
+      RosterPositionResponse position});
 
   @override
   $RosterPlayerResponseCopyWith<$Res> get player;
@@ -597,7 +539,6 @@ class __$RosterResponseCopyWithImpl<$Res>
     Object? experience = freezed,
     Object? player = null,
     Object? position = null,
-    Object? maddenAttributes = null,
   }) {
     return _then(_RosterResponse(
       id: null == id
@@ -640,10 +581,6 @@ class __$RosterResponseCopyWithImpl<$Res>
           ? _self.position
           : position // ignore: cast_nullable_to_non_nullable
               as RosterPositionResponse,
-      maddenAttributes: null == maddenAttributes
-          ? _self._maddenAttributes
-          : maddenAttributes // ignore: cast_nullable_to_non_nullable
-              as List<MaddenAttributeResponse>,
     ));
   }
 

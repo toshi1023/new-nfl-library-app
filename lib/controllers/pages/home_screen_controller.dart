@@ -5,13 +5,13 @@ import 'package:nfl_library_app/repositories/roster/roster_repository.dart';
 import 'package:nfl_library_app/repositories/roster/roster_repository_impl.dart';
 import 'package:nfl_library_app/repositories/search/search_repository.dart';
 import 'package:nfl_library_app/repositories/search/search_repository_impl.dart';
-import 'package:nfl_library_app/types/api/api_result.dart';
 import 'package:nfl_library_app/types/api/roster/roster_response.dart';
 import 'package:nfl_library_app/types/api/search/season_response.dart';
 import 'package:nfl_library_app/types/api/search/team_response.dart';
 import 'package:nfl_library_app/types/domain/roster_player.dart';
 import 'package:nfl_library_app/types/ui/i_select_box.dart';
-import 'package:nfl_library_app/utils/validation_error_helper.dart';
+import 'package:nfl_library_app/utils/api_result_helper.dart';
+import 'package:nfl_library_app/utils/player_helper.dart';
 
 /// ホーム画面のコントローラー
 class HomeScreenController {
@@ -33,10 +33,10 @@ class HomeScreenController {
 
     try {
       final seasons = _toSeasonSelectList(
-        _unwrap(await _searchRepository.getSeasons()),
+        ApiResultHelper.unwrap(await _searchRepository.getSeasons()),
       );
       final teams = _toTeamSelectList(
-        _unwrap(await _searchRepository.getTeams()),
+        ApiResultHelper.unwrap(await _searchRepository.getTeams()),
       );
 
       if (seasons.isEmpty || teams.isEmpty) {
@@ -58,7 +58,7 @@ class HomeScreenController {
         players: players,
       );
     } catch (e) {
-      notifier.setError(e.toString().replaceFirst('Exception: ', ''));
+      notifier.setError(ApiResultHelper.errorMessage(e));
       rethrow;
     }
   }
@@ -143,7 +143,7 @@ class HomeScreenController {
     required int teamId,
     List<String> names = const [],
   }) async {
-    final rosters = _unwrap(
+    final rosters = ApiResultHelper.unwrap(
       await _rosterRepository.getRosters(
         season: season,
         teamId: teamId,
@@ -151,19 +151,6 @@ class HomeScreenController {
       ),
     );
     return rosters.map((roster) => _toRosterPlayer(roster, season)).toList();
-  }
-
-  /// ApiResult から成功時のデータを取り出す。エラー時は例外を投げる
-  T _unwrap<T>(ApiResult<T> result) {
-    return switch (result) {
-      ApiSuccess(:final data) => data,
-      ApiError(:final message) => throw Exception(message),
-      ApiValidationError(:final message, :final errors) => throw Exception(
-          errors.isEmpty
-              ? message
-              : ValidationErrorHelper.errorsToString(errors),
-        ),
-    };
   }
 
   /// シーズン一覧をセレクトボックス用に変換
@@ -184,8 +171,7 @@ class HomeScreenController {
         value: t.id,
         text: '${t.city} ${t.name}',
         shortText: t.city,
-        imageFile:
-            t.imageFile != null ? 'assets/images/logos/${t.imageFile}' : null,
+        imageFile: PlayerHelper.teamLogoImagePath(t.imageFile),
       );
     }).toList();
   }
@@ -196,9 +182,10 @@ class HomeScreenController {
 
     return RosterPlayer(
       id: player.id,
+      rosterId: roster.id,
       firstName: player.firstname,
       lastName: player.lastname,
-      age: _calculateAge(
+      age: PlayerHelper.calculateAge(
         birthdayYear: player.birthdayYear,
         birthday: player.birthday,
         season: season,
@@ -208,16 +195,5 @@ class HomeScreenController {
       rating: roster.rating,
       positionName: roster.position.name,
     );
-  }
-
-  /// 選択シーズン時点の年齢を計算
-  /// birthday_year を優先し、無ければ誕生日文字列（"YYYYMMDD"）の先頭4桁を使う
-  int _calculateAge({
-    required int? birthdayYear,
-    required String birthday,
-    required int season,
-  }) {
-    final birthYear = birthdayYear ?? int.parse(birthday.substring(0, 4));
-    return season - birthYear;
   }
 }
